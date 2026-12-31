@@ -1,6 +1,8 @@
 import { playerEffectsOn } from "../effect-choices.js";
 import { MODULE_ID } from "../constants.js";
 import { featureHooks } from "../feature-hooks.js";
+import { refreshAuras } from "../drawn/auras.js";
+import { refreshLightsSoon } from "../drawn/light.js";
 import { refreshPlayerPage } from "../settings-declaration.js";
 import { reconcileSoon } from "./borders.js";
 import { refreshRingsSoon } from "./ring.js";
@@ -20,7 +22,9 @@ const hooks = featureHooks("playerEffects");
  */
 function redraw() {
   reconcileSoon();
+  refreshAuras();
   refreshRingsSoon();
+  refreshLightsSoon();
 }
 
 export const playerEffects = {
@@ -30,8 +34,8 @@ export const playerEffects = {
   settings: {
     playerEffects: {
       name: "Allow Players to Customize Effects",
-      hint: "On: a player can pick their own border animation and scale, ring colors and attack animations on a page of their own here, and everyone sees them. Whatever a player leaves blank uses the GM's settings, and a player can also pick none. Off: only the GM's settings apply; choices a player saved earlier are kept and ignored.",
-      scope: "world", type: Boolean, default: false,
+      hint: "On: a player can pick their own colors, border and scale, ring colors and attack animations on a page of their own here, and everyone sees them. Whatever a player leaves blank uses the GM's settings, and a player can also pick none. Off: only the GM's settings apply; choices a player saved earlier are kept and ignored.",
+      scope: "world", type: Boolean, default: true,
       onChange: () => {
         redraw();
         refreshPlayerPage();

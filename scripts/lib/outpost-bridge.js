@@ -1,11 +1,11 @@
 /**
- * Outpost bridge, version 1. Copy this file as is into a module's scripts/lib/ and call `connectOutpost`
+ * Outpost bridge, version 2. Copy this file as is into a module's scripts/lib/ and call `connectOutpost`
  * at the top level of its entry script.
  *
  * With Outrider's Outpost active, the module's button in Game Settings opens the Outpost Panel at its page.
- * Without it, the module keeps working on the settings it has, Game Settings shows two buttons (open the
- * Outpost page on GitHub, copy the manifest URL), and a GM gets one popup with the same two. Several modules
- * share that one popup.
+ * Without it, the module keeps working on the settings it has, Game Settings shows two buttons (what to do,
+ * copy the manifest URL), and a GM gets one popup that explains it, which the first button opens again. Several
+ * modules share that one popup.
  *
  * `connectOutpost` returns a function that opens the module's settings: the panel, or that popup when
  * Outpost is not active. Put it on the module's api, and have every settings macro call it from there.
@@ -30,7 +30,7 @@ async function copyManifest() {
  * @param {string} options.packageId  The id the module is installed under.
  * @param {string} options.name       The module's name, as players know it.
  * @param {string} [options.menuKey]  The key of the settings menu the module had before. The button takes it over, so macros that
- *   people copied from the old one open the panel too.
+ *   people copied from the old one open the panel too, or the popup when Outpost is not active.
  * @param {string} [options.icon]     Icon class for the button in Game Settings.
  * @param {boolean} [options.gmOnly]   Hides that button from players, for a module with nothing for them to set.
  * @returns {(section?: string) => unknown}  Opens the module's settings, at one page when named.
@@ -63,7 +63,7 @@ export function connectOutpost({ declaration, packageId, name, icon = "fa-solid 
       return;
     }
     const hint = "Settings are in Outrider's Outpost, which is not active here. The module keeps working on the settings it has.";
-    menu("outpostPage", { name: "Outrider's Outpost is needed", label: "Open the GitHub page", hint, icon: "fa-brands fa-github" }, openPage);
+    menu(menuKey, { name: "Outrider's Outpost is needed", label: "What to do", hint, icon: "fa-solid fa-circle-info" }, () => openSettings());
     menu("outpostManifest", { name: "Install Outrider's Outpost", label: "Copy manifest URL", hint: "Paste it into Install Module on Foundry's setup screen, then turn the module on in this world.", icon: "fa-solid fa-copy" }, copyManifest);
   });
 

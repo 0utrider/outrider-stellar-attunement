@@ -100,7 +100,7 @@ function pathsFor(kind) {
 }
 
 /** Where a preview plays: the controlled token, else the first Solarian on the scene, else nothing. */
-function previewToken() {
+export function previewToken() {
   return canvas.tokens?.controlled[0] ?? canvas.tokens?.placeables.find((token) => getState(token.actor)) ?? null;
 }
 

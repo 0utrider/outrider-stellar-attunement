@@ -111,7 +111,7 @@ function wait(change, uuid, ms) {
 }
 
 /** Item card facts from the roll options the system writes: slug and traits. */
-function cardFacts(origin) {
+export function cardFacts(origin) {
   const facts = { slug: null, traits: new Set() };
   for (const option of origin?.rollOptions ?? []) {
     if (option.startsWith("origin:item:slug:")) facts.slug = option.slice(17);

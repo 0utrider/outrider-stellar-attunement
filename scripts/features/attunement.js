@@ -64,15 +64,16 @@ function baseArt(actor) {
   return knownBase(actor) ?? unsuffixed(actor.prototypeToken?.texture?.src ?? actor.img);
 }
 
-function artFor(actor, state) {
-  const custom = actor.getFlag(MODULE_ID, "images")?.[state];
+/** The path for a state. `override: false` passes over the actor's own path, for what a blank field would use. */
+export function artFor(actor, state, { override = true } = {}) {
+  const custom = override && actor.getFlag(MODULE_ID, "images")?.[state];
   if (custom) return custom;
   const base = baseArt(actor);
   return base ? base.replace(ART_FILE, `$1${SUFFIX[state]}$2`) : null;
 }
 
 /** Per-actor opt-outs: { token, portrait }, true to stay on the base art in every state. */
-function keepBase(actor) {
+export function keepBase(actor) {
   const keep = actor.getFlag(MODULE_ID, "keepBase") ?? {};
   return { token: keep.token === true, portrait: keep.portrait === true };
 }
@@ -91,8 +92,8 @@ function portraitBase(actor) {
   return unsuffixed(img);
 }
 
-function portraitFor(actor, state) {
-  const custom = actor.getFlag(MODULE_ID, "portraits")?.[state];
+export function portraitFor(actor, state, { override = true } = {}) {
+  const custom = override && actor.getFlag(MODULE_ID, "portraits")?.[state];
   if (custom) return custom;
   const base = portraitBase(actor);
   return base ? base.replace(ART_FILE, `$1${SUFFIX[state]}$2`) : null;
@@ -105,12 +106,33 @@ const found = new Map();
  * Whether a file is there: one HEAD request per path per page load. A request that cannot be
  * made (another host that does not allow it) counts as found, so remote storage keeps working.
  */
-function fileExists(path) {
+export function fileExists(path) {
   if (!found.has(path)) {
     const url = /^(https?:|data:|blob:)/i.test(path) ? path : foundry.utils.getRoute(path);
     found.set(path, fetch(url, { method: "HEAD", cache: "no-store" }).then((response) => response.ok, () => true));
   }
   return found.get(path);
+}
+
+/** A token can be an image or a video. The types looked for when a state's file is not there in the base's own type. */
+const VIDEO = /\.(webm|mp4|m4v|ogv)$/i;
+const TYPES_BESIDE_VIDEO = [".webp", ".png", ".jpg"];
+const TYPES_BESIDE_IMAGE = [".webm"];
+
+/**
+ * The token art to show for this state, or null when there is no such file. The states need not
+ * all be of one type: beside a still `Name-token.webp`, `Name-token-1.webm` is found as well as
+ * `Name-token-1.webp`, and the other way round. An override is taken as it is.
+ */
+export async function findTokenArt(actor, state, { override = true } = {}) {
+  const src = artFor(actor, state, { override });
+  if (!src || (await fileExists(src))) return src;
+  if (override && actor.getFlag(MODULE_ID, "images")?.[state]) return null;
+  for (const type of VIDEO.test(src) ? TYPES_BESIDE_VIDEO : TYPES_BESIDE_IMAGE) {
+    const other = src.replace(/\.[a-z0-9]+$/i, type);
+    if (await fileExists(other)) return other;
+  }
+  return null;
 }
 
 /** The portrait to write for this state, or null to leave `actor.img` alone. */
@@ -131,9 +153,8 @@ async function portraitChange(actor, state) {
 async function applyLook(actor, state) {
   const base = knownBase(actor);
   const swapTokens = game.settings.get(MODULE_ID, "tokenArt");
-  let src = swapTokens ? artFor(actor, keepBase(actor).token ? "unattuned" : state) : null;
   // A file that is not there would leave the token on Foundry's fallback image: keep the current art.
-  if (src && !(await fileExists(src))) src = null;
+  const src = swapTokens ? await findTokenArt(actor, keepBase(actor).token ? "unattuned" : state) : null;
   const changesFor = (token) => {
     const changes = ringChanges(token, actor, state);
     if (src && token._source.texture.src !== src) changes["texture.src"] = src;
@@ -214,6 +235,26 @@ export async function cycle(actorLike) {
   return setAttunement(actor, nextState(actor, current), { fromCycle: true });
 }
 
+/** An actor's own art choices: `{ token, portrait, keep }`, blank where the convention is used. */
+export function storedArt(actor) {
+  const paths = (flag) => Object.fromEntries(STATES.map((state) => [state, actor.getFlag(MODULE_ID, flag)?.[state] ?? ""]));
+  return { token: paths("images"), portrait: paths("portraits"), keep: keepBase(actor) };
+}
+
+/** Stores an actor's art choices, in the shape of `storedArt`, and shows them at once. */
+export async function saveArt(actor, { token, portrait, keep }) {
+  // setFlag merges into the stored object, so a blanked field would keep its old value.
+  // Clear the whole flag first, then write what is left.
+  for (const [flag, values] of [["images", token], ["portraits", portrait]]) {
+    const cleaned = Object.fromEntries(Object.entries(values).filter(([, v]) => v));
+    if (actor.getFlag(MODULE_ID, flag)) await actor.unsetFlag(MODULE_ID, flag);
+    if (Object.keys(cleaned).length) await actor.setFlag(MODULE_ID, flag, cleaned);
+  }
+  if (keep.token || keep.portrait || actor.getFlag(MODULE_ID, "keepBase")) await actor.setFlag(MODULE_ID, "keepBase", keep);
+  const state = getState(actor);
+  if (state) await applyLook(actor, state);
+}
+
 /** Per-actor art: overrides for token art and portrait (for art that does not follow the -1/-2 convention), and the opt-outs. */
 export async function configure(actorLike) {
   const actor = resolveActor(actorLike);
@@ -227,10 +268,11 @@ export async function configure(actorLike) {
   const field = (kind, s, value, placeholder) => `
         <input type="text" name="${kind}.${s}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="${kind === "token" ? "Token" : "Portrait"}: ${LABELS[s]}">
         <button type="button" class="osa-browse" data-target="${kind}.${s}" aria-label="Browse"><i class="fa-solid fa-file-import"></i></button>`;
+  const tokenArt = Object.fromEntries(await Promise.all(STATES.map(async (s) => [s, tokens[s] ?? (await findTokenArt(actor, s)) ?? artFor(actor, s)])));
   const rows = STATES.map((s) => `
     <div class="form-group">
       <label>${LABELS[s]}</label>
-      <div class="form-fields">${field("token", s, tokens[s], artFor(actor, s))}${field("portrait", s, portraits[s], portraitFor(actor, s))}</div>
+      <div class="form-fields">${field("token", s, tokens[s], tokenArt[s])}${field("portrait", s, portraits[s], portraitFor(actor, s))}</div>
     </div>`).join("");
   const box = (name, label, checked) => `<label class="checkbox"><input type="checkbox" name="keep.${name}"${checked ? " checked" : ""}> ${label}</label>`;
   const notes = [
@@ -262,7 +304,7 @@ export async function configure(actorLike) {
         btn.addEventListener("click", () => {
           const input = dialog.element.querySelector(`input[name="${btn.dataset.target}"]`);
           new foundry.applications.apps.FilePicker.implementation({
-            type: "image",
+            type: btn.dataset.target.startsWith("token.") ? "imagevideo" : "image", // a portrait cannot be a video
             current: input.value || input.placeholder,
             callback: (path) => (input.value = path),
           }).render(true);
@@ -270,17 +312,7 @@ export async function configure(actorLike) {
     },
     rejectClose: false,
   });
-  if (!result) return;
-  // setFlag merges into the stored object, so a blanked field would keep its old value.
-  // Clear the whole flag first, then write what is left.
-  for (const [flag, values] of [["images", result.token], ["portraits", result.portrait]]) {
-    const cleaned = Object.fromEntries(Object.entries(values).filter(([, v]) => v));
-    if (actor.getFlag(MODULE_ID, flag)) await actor.unsetFlag(MODULE_ID, flag);
-    if (Object.keys(cleaned).length) await actor.setFlag(MODULE_ID, flag, cleaned);
-  }
-  if (result.keep.token || result.keep.portrait || actor.getFlag(MODULE_ID, "keepBase")) await actor.setFlag(MODULE_ID, "keepBase", result.keep);
-  const state = getState(actor);
-  if (state) await applyLook(actor, state);
+  if (result) await saveArt(actor, result);
 }
 
 /** `game.modules.get(id).api`: the entry points macros and other modules call. */

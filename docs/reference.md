@@ -37,7 +37,9 @@ Rolls made from the card (damage, saves) do not count. Posting the same card aga
 
 Default art (unattuned) = the prototype token image. Graviton = `<base>-1.<ext>`, Photon = `<base>-2.<ext>`.
 e.g. `tokens/solarian.webp` → `solarian-1.webp` / `solarian-2.webp`.
+Videos work too (`solarian.webm`), and the states can be of different types: next to a still `solarian.webp`, `solarian-1.webm` is used when there is no `solarian-1.webp`, and next to a video, `-1` and `-2` can be `.webp`, `.png` or `.jpg`. Portraits are images only, that is Foundry's rule.
 A token art file that does not exist is not used: the token keeps its current art (an iconic with no `-1` or `-2` file stays as it is).
+The Outpost Panel has a page for it, **Token and portrait art**: a player sets the art of the characters they own, with a small preview per attunement, and a GM gets a list of every Solarian that opens to the same view. Nothing is stored until Save, and Reset there takes back unsaved edits only.
 Override per actor: right-click the Token HUD button, or `api.configure(actor)`. The dialog has token art and portrait side by side. A field left blank uses the default for that state, and blanking a field you had filled removes that override.
 
 The module writes each state's art to the prototype token, so new tokens come out right. It keeps a note of the original image on the actor, so Unattuned goes back to it even when only the attuned states have overrides. If you change the prototype token image yourself, that becomes the new original.
@@ -74,15 +76,42 @@ On install and on every update, the module copies its macros from the compendium
 
 Each acts on the controlled token, or your assigned character. If a GM changes a macro's ownership or moves it to another folder, that choice is kept on later syncs. A copy at the top level, or loose in **Outrider's Mods**, is put back in the module's folder. Pack source lives in `src/packs/`, and `packs/` is built with `@foundryvtt/foundryvtt-cli` `compilePack`.
 
+## Drawn effects
+
+The module draws these itself, with no other module and no files to download:
+
+- **Auras** around an attuned Solarian. Photon: Radiance (default), Corona, Prominence. Graviton: Event Horizon (default), Gravity Well, Void Rift. Pick them on the **Token borders** page.
+- **Solar Weapon and Solar Flare** attack rolls, on the **Attack animations** page. Solar Weapon has three looks: **Solar Slash**, **Solar Impact** and **Solar Lance**. **Auto** follows the damage type of the strike (slashing, bludgeoning, piercing), which the player picks when the Solar Weapon is formed. Each look has three variants. Which one plays is worked out from the chat card, so every screen shows the same one.
+- **The change of attunement**, and **Supernova and Black Hole**, each with a switch on the **Drawn effects** page. The feat's effect plays when its card is posted in the attunement it needs. Black Hole pulls at the targets the player has selected. Supernova is always drawn at 30 feet, because the card does not say which size was chosen.
+
+**Defaults.** The drawn auras are the default in every world. A world without Sequencer and JB2A gets the other effects too. A world with both keeps its JB2A attack animations until someone picks a drawn one, and starts with the two switches off. If a JB2A clip is set and cannot be played, because the pack is off or the entry is gone, the drawn effect is used.
+
+**Colors.** Seven pairs: Main Sequence (default), Dark Star, Doppler, Aurora, Eclipse, Nebula and Pulsar. Three single colors per attunement can replace those of the pair: the main color, the hottest part and what it fades to. The choice colors the aura, the attacks, the abilities and the token ring. The ring follows it while the ring's own color is at its default. JB2A clips keep their own colors.
+
+**Light.** The page **Solarian light** picks what an attuned Solarian sheds. The system gives Photon a small light while the Solar Weapon is out; it takes the Photon main color (the default color keeps the system's gold) and can have another of Foundry's light effects, or none. Graviton has no light in the system: pick one here and a Graviton-attuned Solarian always sheds it, as 10 feet of dim light (the sound-reactive one is bright for 5 of them). A player can pick another effect for either, or none. Turning a Graviton light on is up to the GM: while the GM's setting is No light, a player's own pick has no effect. A picked light replaces one set on the token itself, such as a torch in the token's configuration. A light from an item, like a torch in the hand, comes first. **Color strength** says how much the light colors the map and the tokens in it: Subtle by default, by mixing white into the color. The auras keep their full color. The two sound-reactive effects follow whatever sound Foundry plays on that computer: Graviton swells with it, Photon is pulled in. Every client works the light out for itself, and nothing is stored on the token.
+
+Some of the light effects are the module's own: **Solar Wind** and **Starfire** for Photon, **Accretion** for Graviton. They are about as strong as the system's own light and stay low in the token's space, so that no pattern runs over its art. Solar Wind and Accretion also have a sound-reactive version: what Foundry plays blows outward from the token, or winds in to it, with bass, middle and treble in shapes of their own. They are also in the list of light animations for any light on the map, marked "(Stellar)". Without this module such a light stands still.
+
+**Who sees what.** Every client draws the effects for itself from the chat card and the actor, so nothing is stored on the scene and no GM has to be online. A client draws an attack only when its user can read the roll and see both tokens, so a private roll gives nothing away. A token that is only heard or felt, which Foundry shows as an outline, has no aura and no effects.
+
+**On your own screen.** Two settings are per browser, for players too:
+
+- **Drawn effects on my screen**: animated, still auras, or off.
+- **Smooth auras** (off by default): auras are painted 30 times a second, and with this on as often as Foundry draws, up to its **Maximum Framerate**. Attacks and abilities always run at Foundry's rate. An aura that is off screen is not painted.
+
+Foundry's **photosensitive mode** slows and softens the effects, and a hit does not shake the token. The sound-reactive lights swell slowly and half as strong, and Foundry's own one stays steady.
+
+**Updating from before 1.2.** The first time a GM loads the world, a border that was at its JB2A default becomes the drawn aura. If the GM had picked any JB2A clip other than a default one, for a border or an attack, the borders stay as they were. A popup tells the GM about the new effects, with a button to the **Drawn effects** page. It comes back until it is closed, then not again. A new world does not get it.
+
 ## JB2A token borders
 
-With Sequencer + JB2A active, a persistent border marks the attunement:
+With Sequencer and JB2A active, a border can be a JB2A clip, a persistent effect on the token. Picking **JB2A clip** starts with these, the defaults before 1.2:
 
 - Graviton → `jb2a.token_border.circle.static.purple.006`
 - Photon → `jb2a.token_border.circle.static.orange.008`
 - Unattuned → border removed
 
-Those two are in the Patreon JB2A pack. The free pack has blue borders only, so with the free pack alone the defaults are its dark ring for Graviton (`jb2a.token_border.circle.static.blue.006`) and its bright ring for Photon (`jb2a.token_border.circle.static.blue.007`).
+Those two are in the Patreon JB2A pack. The free pack has blue borders only, so with the free pack alone they are its dark ring for Graviton (`jb2a.token_border.circle.static.blue.006`) and its bright ring for Photon (`jb2a.token_border.circle.static.blue.007`).
 
 Borders draw behind the token by default and are scaled so the JB2A dark ring just peeks out from behind the token frame. Changing any border setting replays the borders live.
 
@@ -92,7 +121,7 @@ Switching removes this module's border first. It also removes any other JB2A tok
 
 Foundry draws the combat turn marker on the interface layer, above all token art, so it covers a behind-the-token border. The **Border during the token's turn** setting chooses what to do while it's that token's turn:
 
-- **Above** (default): draw the border over the marker. This also draws it over the portrait.
+- **Above** (default): draw the border over the marker. A JB2A clip then also covers the portrait, a drawn aura does not.
 - **Expand**: grow the border to wrap just outside the turn marker (scale × the marker's size ratio, 1.5 by default), then shrink it back when the turn passes.
 - **Off**: leave it as is.
 
@@ -100,13 +129,13 @@ The default was Expand up to 1.1.0. A world that never changed this setting now 
 
 ## Dynamic Token Ring
 
-On by default in a world without Sequencer and JB2A, off by default in a world that has both active, where the token border already marks the attunement. Either way it is a setting, and a value you saved is kept. With **Color the token ring** on, a token that has Foundry's Dynamic Token Ring enabled takes a ring color and a background color for its attunement:
+On by default in a world without Sequencer and JB2A, off by default in a world that has both active. Either way it is a setting, and a value you saved is kept. With **Color the token ring** on, a token that has Foundry's Dynamic Token Ring enabled takes a ring color and a background color for its attunement:
 
-- Graviton → ring `#8a5cff`
-- Photon → ring `#ff9d00`
+- Graviton → the main Graviton color of the drawn effects (`#9a4dff` by default)
+- Photon → the main Photon color (`#ffab1f` by default)
 - Unattuned → the colors of the actor's prototype token
 
-The background colors are blank by default, which keeps the token's own background. The colors travel in the same token update as the art swap, and follow **Update tokens in all scenes**. A token placed while its actor is attuned starts with the state's colors.
+A ring color you set yourself is used in place of those. The background colors are blank by default, which keeps the token's own background. The colors travel in the same token update as the art swap, and follow **Update tokens in all scenes**. A token placed while its actor is attuned starts with the state's colors.
 
 Only a ring that is already on is colored: the module does not turn rings on by itself, because that changes how the token art is framed. When the attunement changes to Graviton or Photon and a token of that Solarian on the scene has its ring off, the user who made the change is asked once per token per session: **Turn on for this token**, **This token and new ones** (the prototype token too), **Not now**, or **Do not ask for** that actor (stored on the actor). The prototype token's ring colors are never written, so turning the option off puts every token back to them. Ring, art swap and JB2A border work together on one token.
 
@@ -120,7 +149,9 @@ When the GM ends an encounter, every attuned Solarian in it drops to Unattuned (
 
 ## Attack animations
 
-Solarian strikes are synthetic weapons, so Automated Animations can't attach to them. Instead, when an attack-roll card for **Solar Weapon** or **Solar Flare** is posted, the rolling client plays a ranged Sequencer effect from the Solarian to the target. The attunement comes from the roll's own options, so the animation reflects the attunement at the moment of the roll. Misses animate as misses. Twin Weapons strikes use the Solar Weapon animations.
+Solarian strikes are synthetic weapons, so Automated Animations can't attach to them. Instead, an attack-roll card for **Solar Weapon** or **Solar Flare** plays an effect from the Solarian to the target: the drawn one, or a ranged JB2A clip through Sequencer. Every client plays it for itself, under the same rules as the drawn ones: only for a user who can read the roll and see both tokens. The attunement comes from the roll's own options, so the animation reflects the attunement at the moment of the roll. Misses animate as misses. Twin Weapons strikes use the Solar Weapon animations.
+
+With Sequencer and the Patreon JB2A pack active, the defaults are:
 
 | Attack | Graviton | Photon |
 |---|---|---|
@@ -138,13 +169,14 @@ The Patreon defaults match the Automated Animations menu picks (AA "Energy Stran
 
 ## Player choices
 
-Off by default. With **Allow Players to Customize Effects** on, each player can pick their own effects on a page of their own in the settings panel, **Your effects**, and everyone sees them:
+On by default. With **Allow Players to Customize Effects** on, each player can pick their own effects on a page of their own in the settings panel, **Your effects**, and everyone sees them:
 
-- the border animation and its scale, for Graviton and for Photon
+- the colors of the drawn effects
+- the aura or border and its scale, for Graviton and for Photon
 - the ring color and background color, for Graviton and for Photon
 - the Solar Weapon and Solar Flare attack animations, for Graviton and for Photon
 
-The GM's settings stay the default. A field a player leaves blank uses the GM's setting, which the field shows in grey. The crossed-circle button beside a field sets it to **none** for that player: no border, no attack animation, or the token's own ring color, whatever the GM set. The on and off switches, the border layer, the turn marker behavior and the rest stay with the GM.
+The GM's settings stay the default. A field a player leaves blank uses the GM's setting, which the field shows. A player who picks a color pair does not get the GM's single colors mixed into it. To have nothing where the GM set something, a player picks **No border** or **No animation**, or the crossed circle beside a ring color for the token's own. The on and off switches, the border layer, the turn marker behavior and the rest stay with the GM.
 
 Whose choice applies:
 
@@ -157,17 +189,16 @@ The GM's **Player choices** page names the players who have choices saved. **Cle
 
 ## Settings
 
-The settings are drawn by [Outrider's Outpost](https://github.com/0utrider/outpost) from `scripts/settings-declaration.js`, one page per feature. World settings are for the GM. A player sees the two that are saved per browser (**Token HUD button** and **Show notification**), and **Your effects** when the GM allows player choices.
+The settings are drawn by [Outrider's Outpost](https://github.com/0utrider/outpost) from `scripts/settings-declaration.js`, one page per feature. World settings are for the GM. A player sees the ones that are saved per browser (**Token HUD button**, **Show notification**, **Drawn effects on my screen** and **Smooth auras**), and **Your effects** when the GM allows player choices.
 
-Without Sequencer and JB2A both active, the **Token borders** and **Attack animations** pages are greyed out and say what is missing.
-
-The default border and attack paths depend on which JB2A pack is active: the Patreon pack's entries when it is active, the free pack's when only the free pack is. A default is not a stored value, so a world that moves from one pack to the other gets the other defaults on its next load, and a path you saved yourself stays as you saved it.
+The default attack animations depend on what is active: the drawn ones without Sequencer and JB2A, the Patreon pack's entries when that pack is active, the free pack's when only the free pack is. A default is not a stored value, so a world that moves from one pack to the other gets the other defaults on its next load, and a path you saved yourself stays as you saved it.
 
 Setting keys have not changed since 1.0.0, so a world keeps its values from version to version.
 
 ## Picking an animation
 
-With Sequencer and JB2A active, each border and attack field has two buttons beside it. Without them the fields are plain text.
+Each border and attack field is a list: nothing, what the module draws, and **JB2A clip** at the end, which needs Sequencer and JB2A active (without them it is greyed). Picking it shows the clip's database path with a **Browse** button.
 
 - **Browse** opens a picker: one drop-down per part of the database path, a looping clip of the entry, and the path itself. Changing one part keeps the parts after it where the new path has them, so a border's color can change without losing its design number. Border fields list token borders, attack fields list ranged entries (the ones Sequencer can stretch to a target), with the energy and beam groups first. **Show the whole database** lifts the filter. **Use this animation** puts the path in the field. Nothing is stored until you save the panel.
-- **Play** shows the animation on the canvas, for you alone and without storing anything: a border on your selected token (else the first Solarian on the scene) at the scale and layer shown in the panel, an attack from that token to your target, or six squares to the right with no target.
+- **Open the preview**, and the **eye** beside an effect, open the preview panel. It also opens by itself when you pick a drawn effect or a color. It shows the choices as they are in the form, saved or not, and only you see it. A player sees their own Solarian's token art, a GM sees Dae. It swaps the attunement every 5 seconds, and its buttons stop that, swap at once, or play Solar Weapon, Solar Flare, Supernova and Black Hole. Solar Weapon on Auto plays slashing, bludgeoning and piercing, three times each for the variants, in one attunement and then in the other; with one look picked it plays that look's three. Solar Flare plays twice in each attunement, the two abilities twice in the one they need. JB2A clips and the light do not show in it.
+- **Play** shows the effect on the canvas, for you alone and without storing anything: a border on your selected token (else the first Solarian on the scene) at the scale and layer shown in the panel, an attack from that token to your target, or six squares to the right with no target.

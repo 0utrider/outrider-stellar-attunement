@@ -1,19 +1,23 @@
 import { MODULE_ID } from "../constants.js";
 import { effectValue, playerFor } from "../effect-choices.js";
 import { featureHooks } from "../feature-hooks.js";
-import { animationModulesActive, animationsInstalled, byPack, markSequencerReady, sequencerReady } from "../sequencer.js";
+import { refreshAuras } from "../drawn/auras.js";
+import { auraOptions, defaultAura, isDrawn } from "../drawn/values.js";
+import { animationsInstalled, byPack, markSequencerReady, sequencerReady } from "../sequencer.js";
 import { getState } from "../state.js";
 
 /**
- * JB2A token borders (Sequencer). With Sequencer + JB2A active, a persistent JB2A token border
- * marks the attunement. Also keeps the border clear of core's combat turn marker.
+ * Token borders: what marks the attunement around a token. A border setting names either an aura the
+ * module draws itself (scripts/drawn/auras.js, which reads these settings) or a JB2A clip, which
+ * Sequencer plays as a persistent effect. This file does the clips, and keeps them clear of core's
+ * combat turn marker.
  *
  * Which animation and what scale come through effectValue (scripts/effect-choices.js): the
  * world settings, or the choices of the token's player when players may make their own.
  */
 
 /**
- * The default border for each attunement. The free JB2A pack has token borders in blue only,
+ * The JB2A clip each attunement starts with when a GM picks "JB2A clip", and its default before 1.2. The free JB2A pack has token borders in blue only,
  * so there the two states differ by shape: its dark ring for Graviton (the same shape as the
  * purple default), its bright ring for Photon.
  */
@@ -34,10 +38,10 @@ export function bordersAvailable() {
 function borderPathFor(state, user) {
   if (state === "unattuned") return null;
   // A player's path that is not in the database is passed over for the GM's.
-  const path = String(effectValue(`border.${state}`, user, (value) => Sequencer.Database.entryExists(value)) ?? "").trim();
-  if (!path) return null;
+  const path = String(effectValue(`border.${state}`, user, (value) => isDrawn(value) || Sequencer.Database.entryExists(value)) ?? "").trim();
+  if (!path || isDrawn(path)) return null;
   if (!Sequencer.Database.entryExists(path)) {
-    console.warn(`${MODULE_ID} | JB2A entry not found: ${path} (free JB2A lacks some variants)`);
+    console.warn(`${MODULE_ID} | JB2A entry not found: ${path} (free JB2A lacks some variants). A drawn aura is used.`);
     return null;
   }
   return path;
@@ -182,33 +186,36 @@ export function reconcileSoon(delay = 150) {
 }
 
 // Any border setting change replays borders on the viewed scene.
-const refresh = () => reconcileSoon();
-const PATH_HINT = "Sequencer database path. Blank: no border for this state.";
-const SCALE_HINT = "Size relative to the token (Sequencer scaleToObject). The default tucks the JB2A dark ring just behind a standard token frame.";
+const refresh = () => {
+  reconcileSoon();
+  refreshAuras();
+};
+const clipDefault = (state) => byPack(DEFAULT_BORDERS[state].full, DEFAULT_BORDERS[state].free);
+const PATH_HINT = "An aura the module draws, or a JB2A clip: pick \"JB2A clip\" in the list, then browse for one. Clips need Sequencer and JB2A.";
+const SCALE_HINT = "Size relative to the token. At the default a drawn aura has its designed size, and the JB2A dark ring sits just behind a standard token frame.";
 
 export const borders = {
   id: "borders",
   label: "Token borders",
-  hint: "Needs Sequencer and JB2A. A JB2A border on the token marks its attunement.",
-  requires: "animations",
+  hint: "An aura around the token marks its attunement. The module draws its own. With Sequencer and JB2A you can pick a clip instead.",
   groups: {
     graviton: { label: "Graviton", keys: ["border.graviton", "border.graviton.scale"] },
     photon: { label: "Photon", keys: ["border.photon", "border.photon.scale"] },
   },
   settings: {
     borders: {
-      name: "JB2A token borders",
-      hint: "Adds a persistent token border matching the attunement. Unattuned clears it. On by default when Sequencer and JB2A are active.",
-      scope: "world", type: Boolean, default: animationModulesActive, onChange: refresh,
+      name: "Token borders",
+      hint: "Shows a border or aura matching the attunement. Unattuned has none.",
+      scope: "world", type: Boolean, default: true, onChange: refresh,
     },
     borderBelow: {
       name: "Draw borders behind the token",
-      hint: "On: only the part outside the token art shows. Off: the animation draws over the portrait.",
+      hint: "For JB2A clips. On: only the part outside the token art shows. Off: the clip draws over the portrait. Drawn auras are always behind.",
       scope: "world", type: Boolean, default: true, onChange: refresh,
     },
     "border.graviton": {
-      name: "Graviton border", hint: PATH_HINT, picker: "border", previewWith: { scale: "border.graviton.scale", below: "borderBelow" },
-      player: true, scope: "world", type: String, default: byPack(DEFAULT_BORDERS.graviton.full, DEFAULT_BORDERS.graviton.free), onChange: refresh,
+      name: "Graviton border", hint: PATH_HINT, picker: "border", drawn: { state: "graviton", options: auraOptions("graviton"), clip: clipDefault("graviton"), clips: Object.values(DEFAULT_BORDERS.graviton) }, previewWith: { scale: "border.graviton.scale", below: "borderBelow" },
+      player: true, scope: "world", type: String, default: defaultAura("graviton"), onChange: refresh,
     },
     "border.graviton.scale": {
       name: "Graviton border scale", hint: SCALE_HINT,
@@ -216,8 +223,8 @@ export const borders = {
       range: { min: 0.5, max: 4, step: 0.05 }, onChange: refresh,
     },
     "border.photon": {
-      name: "Photon border", hint: PATH_HINT, picker: "border", previewWith: { scale: "border.photon.scale", below: "borderBelow" },
-      player: true, scope: "world", type: String, default: byPack(DEFAULT_BORDERS.photon.full, DEFAULT_BORDERS.photon.free), onChange: refresh,
+      name: "Photon border", hint: PATH_HINT, picker: "border", drawn: { state: "photon", options: auraOptions("photon"), clip: clipDefault("photon"), clips: Object.values(DEFAULT_BORDERS.photon) }, previewWith: { scale: "border.photon.scale", below: "borderBelow" },
+      player: true, scope: "world", type: String, default: defaultAura("photon"), onChange: refresh,
     },
     "border.photon.scale": {
       name: "Photon border scale", hint: SCALE_HINT,
@@ -226,7 +233,7 @@ export const borders = {
     },
     borderTurnMarker: {
       name: "Border during the token's turn",
-      hint: "Foundry draws the combat turn marker above all token art, so it hides a behind-the-token border. Above: draw the border over the marker (and the portrait). Expand: grow the border to wrap outside the marker. Off: leave it as is.",
+      hint: "Foundry draws the combat turn marker above all token art, so it hides a behind-the-token border. Above: draw the border over the marker (a JB2A clip also covers the portrait). Expand: grow the border to wrap outside the marker. Off: leave it as is.",
       scope: "world", type: String, default: "above",
       choices: { expand: "Expand around the turn marker", above: "Draw above the turn marker", none: "Off" },
       onChange: refresh,

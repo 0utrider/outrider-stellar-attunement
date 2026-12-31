@@ -1,5 +1,7 @@
 import { LABELS, MODULE_ID } from "../constants.js";
-import { effectValue, playerFor } from "../effect-choices.js";
+import { effectValue, playerEffectsOn, playerFor, storedChoice } from "../effect-choices.js";
+import { PALETTES } from "../drawn/engine.js";
+import { DEFAULT_PALETTE, css, ownPalette, paletteFor } from "../drawn/palette.js";
 import { featureHooks } from "../feature-hooks.js";
 import { animationModulesActive } from "../sequencer.js";
 import { getState } from "../state.js";
@@ -26,13 +28,23 @@ const hooks = featureHooks("ring");
 /** Setting key suffix to the field under TokenDocument.ring.colors. */
 const FIELDS = { color: "ring", background: "background" };
 
+const RING_DEFAULT = { graviton: PALETTES[DEFAULT_PALETTE].graviton.main, photon: PALETTES[DEFAULT_PALETTE].photon.main };
+
 const enabled = () => game.settings.get(MODULE_ID, "ring");
 
-/** A color as "#rrggbb", or null for none or one that cannot be read. */
-function css(value) {
-  if (value === null || value === undefined || value === "") return null;
-  const color = foundry.utils.Color.from(value);
-  return color.valid ? color.css : null;
+/**
+ * The color a setting gives, or null for the token's own. The ring itself follows the palette of the
+ * drawn effects as long as nobody chose a ring color: the setting is at its default, or this player
+ * picked colors and no ring color.
+ */
+function chosenColor(state, suffix, user) {
+  const key = `ring.${state}.${suffix}`;
+  const value = String(effectValue(key, user, (own) => css(own) !== null) ?? "").trim();
+  if (suffix === "color") {
+    const own = playerEffectsOn() && user && !user.isGM && storedChoice(user, key);
+    if (!own && (value === RING_DEFAULT[state] || ownPalette(user))) return paletteFor(user)[state].main;
+  }
+  return css(value);
 }
 
 /** The ring colors a token of this actor should show in this state, by document field. */
@@ -41,7 +53,7 @@ function colorsFor(actor, state) {
   const user = state === "unattuned" ? null : playerFor(actor);
   const colors = {};
   for (const [suffix, field] of Object.entries(FIELDS)) {
-    const chosen = state === "unattuned" ? null : css(String(effectValue(`ring.${state}.${suffix}`, user, (value) => css(value) !== null) ?? "").trim());
+    const chosen = state === "unattuned" ? null : chosenColor(state, suffix, user);
     colors[field] = chosen ?? css(own[field]); // blank setting: the token's own color
   }
   return colors;
@@ -156,7 +168,7 @@ export function refreshRingsSoon() {
 }
 const refresh = () => refreshRingsSoon();
 
-const COLOR_HINT = "The ring itself.";
+const COLOR_HINT = "The ring itself. Left at the default, it follows the colors on the Drawn effects page.";
 const BACKGROUND_HINT = "The area behind the token art, inside the ring. Blank: keep the token's own.";
 
 export const ring = {
@@ -170,7 +182,7 @@ export const ring = {
   settings: {
     ring: {
       name: "Color the token ring",
-      hint: "When attunement changes, set the ring colors below on the Solarian's tokens. Unattuned puts back the colors of the actor's prototype token. On by default unless Sequencer and JB2A are active, where the token border marks the attunement.",
+      hint: "When attunement changes, set the ring colors below on the Solarian's tokens. Unattuned puts back the colors of the actor's prototype token. On by default unless Sequencer and JB2A are active, where a JB2A border marks the attunement.",
       scope: "world", type: Boolean, default: () => !animationModulesActive(), onChange: refresh,
     },
     "ring.flash": {
@@ -180,7 +192,7 @@ export const ring = {
     },
     "ring.graviton.color": {
       name: "Graviton ring color", hint: COLOR_HINT, color: true,
-      player: true, scope: "world", type: String, default: "#8a5cff", onChange: refresh,
+      player: true, scope: "world", type: String, default: RING_DEFAULT.graviton, onChange: refresh,
     },
     "ring.graviton.background": {
       name: "Graviton background color", hint: BACKGROUND_HINT, color: true,
@@ -188,7 +200,7 @@ export const ring = {
     },
     "ring.photon.color": {
       name: "Photon ring color", hint: COLOR_HINT, color: true,
-      player: true, scope: "world", type: String, default: "#ff9d00", onChange: refresh,
+      player: true, scope: "world", type: String, default: RING_DEFAULT.photon, onChange: refresh,
     },
     "ring.photon.background": {
       name: "Photon background color", hint: BACKGROUND_HINT, color: true,

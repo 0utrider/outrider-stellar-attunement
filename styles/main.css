@@ -92,3 +92,121 @@ i.osa-menu-icon {
 .osa-art .form-fields input[type="text"] { flex: 1; min-width: 0; }
 .osa-art .osa-art-head .form-fields span { flex: 1; font-weight: bold; text-align: center; }
 .osa-art .form-fields label.checkbox { display: flex; align-items: center; gap: 0.25rem; flex: 1; }
+
+/* Token and portrait art in the Outpost Panel (scripts/apps/art-controls.js) */
+.osa-art-actor { border: 1px solid #7000d680; border-radius: 6px; margin-bottom: 0.5rem; }
+.osa-art-actor.is-edited { border-color: #b56cff; }
+.osa-art-actor > summary { align-items: center; cursor: pointer; display: flex; gap: 0.5rem; padding: 0.35rem 0.5rem; }
+.osa-art-actor > summary::before { content: "\f054"; font: var(--fa-font-solid); font-size: 0.7em; transition: rotate 120ms; }
+.osa-art-actor[open] > summary::before { rotate: 90deg; }
+.osa-art-actor > summary img { border: 0; border-radius: 4px; height: 32px; object-fit: cover; object-position: top; width: 32px; }
+.osa-art-actor > summary span { margin-left: auto; opacity: 0.75; }
+.osa-art-grid { display: grid; gap: 0.5rem; grid-template-columns: 7rem repeat(3, minmax(0, 1fr)); padding: 0.5rem; }
+.osa-art-grid > strong { text-align: center; }
+.osa-art-kind { display: flex; flex-direction: column; gap: 0.35rem; }
+.osa-art-kind label { align-items: center; display: flex; font-size: 0.85em; gap: 0.25rem; }
+.osa-art-slot { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.osa-art-preview { align-items: center; background: #0004; border-radius: 6px; display: flex; height: 96px; justify-content: center; overflow: hidden; }
+.osa-art-preview img, .osa-art-preview video { border: 0; height: 100%; object-fit: contain; width: 100%; }
+.osa-art-preview span { font-size: 0.85em; opacity: 0.7; }
+
+/* A border or attack field: the list, and under it the path of a clip. */
+.osa-effect {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.osa-effect select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Color presets: a disc per attunement, Photon first. */
+.osa-palettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.osa-palettes .osa-palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 4px 8px;
+  line-height: 1.2;
+}
+
+.osa-palettes .osa-palette[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.osa-disc {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+/* The preview panel (scripts/apps/effect-preview.js) */
+.osa-preview .osa-preview-stage {
+  aspect-ratio: 460 / 340;
+  background: #25252c;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.osa-preview .osa-preview-stage canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.osa-preview .osa-preview-note {
+  margin: 0.4rem 0;
+  min-height: 1.3em;
+  text-align: center;
+}
+
+.osa-preview .osa-preview-tools {
+  display: grid;
+  gap: 0.3rem;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.osa-preview .osa-preview-tools button {
+  height: auto;
+  line-height: 1.2;
+  min-height: 1.9rem;
+}
+
+/* What opens the preview: a button of its own in the brand's violet, and an eye beside each effect. */
+.oop-panel [data-row^="openPreview"] {
+  background: color-mix(in srgb, #7000d6 18%, transparent);
+  border: 1px solid #7000d6;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
+
+.oop-panel [data-row^="openPreview"] button,
+.osa-whats-new button[data-action="open"],
+.osa-control > button.osa-look {
+  --button-background-color: #7000d6;
+  --button-border-color: #b56cff;
+  --button-text-color: #fff;
+  --button-hover-background-color: #8a2be2;
+  --button-hover-border-color: #b56cff;
+  --button-hover-text-color: #fff;
+}
+
+.oop-panel [data-row^="openPreview"] button {
+  font-size: 1.05em;
+  font-weight: bold;
+  height: 2.5rem;
+  padding: 0 1.25rem;
+}

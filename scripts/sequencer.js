@@ -48,3 +48,9 @@ export const animationModulesActive = () => sequencerActive() && jb2aActive();
 export function animationsInstalled() {
   return animationModulesActive() && typeof Sequencer !== "undefined";
 }
+
+/** True when Sequencer can play this path now. */
+export const clipExists = (path) => !!path && ready && animationsInstalled() && Sequencer.Database.entryExists(path);
+
+/** True while Sequencer and JB2A are active and their database is still loading: too early to say that a clip is missing. */
+export const clipsPending = () => animationModulesActive() && !ready;
