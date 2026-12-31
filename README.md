@@ -33,7 +33,9 @@ Unattuned, Graviton and Photon, and the token shows which one you are in: its ar
 
 
 <p align="center"><img src="media/auras-photon.webp" alt="The three Photon auras on tokens: Radiance, Corona and Prominence" width="800"></p>
-In play, the auras move continuously and at random, with no loop and no cut. The clips here are short samples, so they repeat.
+
+<p>In play, the auras move continuously and at random, with no loop and no cut. The clips here are short samples, so they repeat.</p>
+
 <p align="center"><img src="media/auras-graviton.webp" alt="The three Graviton auras on tokens: Event Horizon, Gravity Well and Void Rift" width="800"></p>
 
 <p align="center"><img src="media/attacks.webp" alt="Jaxon hits a shadow wolf with Solar Flare, then Antares strikes it with a Solar Weapon and opens a Black Hole" width="800"></p>
