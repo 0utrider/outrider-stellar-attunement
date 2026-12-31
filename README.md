@@ -31,10 +31,9 @@ Unattuned, Graviton and Photon, and the token shows which one you are in: its ar
 - **Token ring colors:** Foundry's own Dynamic Token Ring can take the color of the attunement.
 - **Player choices:** each player can pick the colors, aura and attack animations for their own character. The GM can turn that off.
 
+<p>In play, the auras move continuously and at random, with no loop and no cut. The clips here are short samples, so they repeat.</p>
 
 <p align="center"><img src="media/auras-photon.webp" alt="The three Photon auras on tokens: Radiance, Corona and Prominence" width="800"></p>
-
-<p>In play, the auras move continuously and at random, with no loop and no cut. The clips here are short samples, so they repeat.</p>
 
 <p align="center"><img src="media/auras-graviton.webp" alt="The three Graviton auras on tokens: Event Horizon, Gravity Well and Void Rift" width="800"></p>
 
