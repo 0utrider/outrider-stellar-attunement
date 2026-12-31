@@ -86,7 +86,7 @@ export async function playAttack(message) {
     .play();
 }
 
-/** One Sequencer path per attack and attunement, after the on/off switch. One menu box per attack. */
+/** One Sequencer path per attack and attunement, after the on/off switch. One heading per attack. */
 const groups = {};
 const settings = {
   attacks: {
@@ -101,7 +101,6 @@ for (const [slug, cfg] of Object.entries(ATTACKS)) {
     groups[slug].keys.push(`attack.${slug}.${state}`);
     settings[`attack.${slug}.${state}`] = {
       name: `${cfg.label} - ${LABELS[state]}`,
-      label: LABELS[state],
       hint: "Sequencer database path for a ranged effect. Blank: no animation.",
       picker: "ranged",
       player: true, scope: "world", type: String, default: byPack(cfg[state], cfg.free[state]),

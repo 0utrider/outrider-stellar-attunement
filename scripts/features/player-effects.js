@@ -1,14 +1,15 @@
 import { playerEffectsOn } from "../effect-choices.js";
 import { MODULE_ID } from "../constants.js";
 import { featureHooks } from "../feature-hooks.js";
+import { refreshPlayerPage } from "../settings-declaration.js";
 import { reconcileSoon } from "./borders.js";
 import { refreshRingsSoon } from "./ring.js";
 
 /**
  * The switch that lets players make their own effect choices, and the redraw when a choice
  * (or who a token follows) changes. What a choice is and how it is resolved is in
- * scripts/effect-choices.js; the form a player fills in is the lower part of the settings
- * window (scripts/apps/settings-menu.js).
+ * scripts/effect-choices.js; the page a player fills in is "Your effects"
+ * (scripts/settings-declaration.js).
  */
 
 const hooks = featureHooks("playerEffects");
@@ -25,12 +26,16 @@ function redraw() {
 export const playerEffects = {
   id: "playerEffects",
   label: "Player choices",
-  hint: "The settings above are the GM's and apply to everyone. This lets each player replace some of them for their own character.",
+  hint: "The settings on the other pages are the GM's and apply to everyone. This lets each player replace some of them for their own character.",
   settings: {
     playerEffects: {
       name: "Allow Players to Customize Effects",
-      hint: "On: a player can pick their own border animation and scale, ring colors and attack animations in this window, and everyone sees them. Whatever a player leaves blank uses the settings above, and a player can also pick none. Off: only the settings above apply; choices a player saved earlier are kept and ignored.",
-      scope: "world", type: Boolean, default: false, onChange: redraw,
+      hint: "On: a player can pick their own border animation and scale, ring colors and attack animations on a page of their own here, and everyone sees them. Whatever a player leaves blank uses the GM's settings, and a player can also pick none. Off: only the GM's settings apply; choices a player saved earlier are kept and ignored.",
+      scope: "world", type: Boolean, default: false,
+      onChange: () => {
+        redraw();
+        refreshPlayerPage();
+      },
     },
   },
   init() {

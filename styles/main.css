@@ -5,124 +5,37 @@
 #token-hud .osa-hud.osa-photon i { color: #ffcf4a; text-shadow: 0 0 6px #ff9d00; }
 #token-hud .osa-hud.osa-unattuned i { opacity: 0.6; }
 
-/* Settings menu (scripts/apps/settings-menu.js) */
-.osa-settings {
-  max-height: 90vh;
+/* The module icon on the button in Game Settings. */
+i.osa-menu-icon {
+  background: url("../assets/outrider-stellar-attunement.webp") center / contain no-repeat;
+  display: inline-block;
+  flex: none;
+  height: 18px;
+  width: 18px;
 }
 
-.osa-settings .osa-categories {
+/* Controls drawn into the Outpost Panel (scripts/apps/effect-controls.js) */
+.osa-control {
+  align-items: center;
   display: flex;
+  gap: 0.35rem;
+}
+
+.osa-control > input,
+.osa-control > color-picker {
   flex: 1;
-  flex-direction: column;
-  gap: 1rem;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 0.5rem;
+  min-width: 0;
 }
 
-.osa-settings fieldset {
-  border-color: #7000d6;
+.osa-control > input[type="number"] {
+  flex: 0 1 10rem;
 }
 
-.osa-settings fieldset > legend {
-  font-weight: bold;
-}
-
-.osa-settings fieldset > p.hint {
-  margin: 0 0 0.5rem;
-}
-
-/* A group inside a feature: the same frame, fainter, so the feature still reads as the outer box. */
-.osa-settings fieldset.osa-group {
-  border-color: color-mix(in srgb, #7000d6 45%, transparent);
-  margin-top: 0.5rem;
-}
-
-/* Checkbox rows: give the label the width, keep the box on the right. */
-.osa-settings .form-group > label {
-  flex: 5;
-}
-
-.osa-settings .form-group > .form-fields {
-  flex: 1;
-  justify-content: flex-end;
-}
-
-/* A drop-down needs room for its longest option; sliders, colors and paths need room to work. */
-.osa-settings .form-group > .form-fields:has(select),
-.osa-settings .form-group > .form-fields:has(range-picker),
-.osa-settings .form-group > .form-fields:has(color-picker) {
-  flex: 3;
-}
-
-.osa-settings .form-group:has(input[type="text"]) > label {
-  flex: 2;
-}
-
-/* A drop-down with its reset button beside it: room for the longest option. */
-.osa-settings .form-group:has(select) > label {
-  flex: 3;
-}
-
-.osa-settings .form-group > .form-fields:has(select) {
-  flex: 4;
-}
-
-.osa-settings .form-group > .form-fields:has(input[type="text"]) {
-  flex: 5;
-}
-
-.osa-settings .form-fields > button.icon {
+.osa-control > button.osa-icon {
   flex: 0 0 var(--input-height, 2rem);
-}
-
-/* Reset to default, last in each field. Dim while the field is at its default already. */
-.osa-settings .form-fields > button.osa-reset {
-  border-color: transparent;
-  background: none;
-}
-
-.osa-settings .form-fields > button.osa-reset:disabled {
-  opacity: 0.25;
-}
-
-/* None, on a player's own field: quiet until used, like reset. */
-.osa-settings .form-fields > button.osa-none {
-  border-color: transparent;
-  background: none;
-}
-
-/* Reset Defaults in the footer: the smaller of the two, Save Changes keeps the width. */
-.osa-settings .form-footer > button[data-action="resetAll"] {
-  flex: 0 0 auto;
-}
-
-/* The GM's row about what players have saved. */
-.osa-settings .osa-players > .form-fields {
-  flex: 2;
-}
-
-/* A player's own scale: a number field that can be left blank. */
-.osa-settings .form-group > .form-fields:has(input[type="number"]) {
-  flex: 3;
-}
-
-/* Settings left out because a module is not active, and where to get it. */
-.osa-settings .osa-note {
-  border: 1px solid color-mix(in srgb, #7000d6 65%, currentColor);
-  border-radius: 6px;
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-}
-
-.osa-settings .osa-note a {
-  text-decoration: underline;
-}
-
-/* The mark on a setting that is saved per client. */
-.osa-settings .osa-client {
-  color: color-mix(in srgb, #7000d6 65%, currentColor);
-  font-size: 0.85em;
+  height: var(--input-height, 2rem);
+  justify-content: center;
+  padding: 0;
 }
 
 /* Animation picker (scripts/apps/animation-picker.js) */
@@ -169,18 +82,6 @@
   align-items: center;
   display: flex;
   gap: 0.35rem;
-}
-
-/* A field changed since the window opened */
-.osa-settings .form-group.osa-changed {
-  box-shadow: inset 3px 0 0 #7000d6;
-  padding-left: 0.5rem;
-}
-.osa-settings .form-group.osa-changed > label::after {
-  content: " (changed)";
-  font-size: var(--font-size-11, 0.7rem);
-  font-style: italic;
-  color: color-mix(in srgb, #7000d6 65%, currentColor);
 }
 
 /* Token ring offer (features/ring.js): four buttons, two to a row. */

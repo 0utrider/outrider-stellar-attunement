@@ -170,7 +170,7 @@ const refreshScene = () => (game.settings.get(MODULE_ID, "borders") ? reconcileS
 
 /**
  * Check the viewed scene's borders shortly, once, however many callers ask in the meantime.
- * A turn change fires three hooks at once, and saving the settings menu changes several
+ * A turn change fires three hooks at once, and saving the settings panel changes several
  * border settings in a row: each asks, one pass runs. The wait also lets core redraw the
  * turn marker before a border is sized around it.
  */
@@ -207,20 +207,20 @@ export const borders = {
       scope: "world", type: Boolean, default: true, onChange: refresh,
     },
     "border.graviton": {
-      name: "Graviton border", label: "Border", hint: PATH_HINT, picker: "border", previewWith: { scale: "border.graviton.scale", below: "borderBelow" },
+      name: "Graviton border", hint: PATH_HINT, picker: "border", previewWith: { scale: "border.graviton.scale", below: "borderBelow" },
       player: true, scope: "world", type: String, default: byPack(DEFAULT_BORDERS.graviton.full, DEFAULT_BORDERS.graviton.free), onChange: refresh,
     },
     "border.graviton.scale": {
-      name: "Graviton border scale", label: "Scale", hint: SCALE_HINT,
+      name: "Graviton border scale", hint: SCALE_HINT,
       player: true, scope: "world", type: Number, default: 2.05,
       range: { min: 0.5, max: 4, step: 0.05 }, onChange: refresh,
     },
     "border.photon": {
-      name: "Photon border", label: "Border", hint: PATH_HINT, picker: "border", previewWith: { scale: "border.photon.scale", below: "borderBelow" },
+      name: "Photon border", hint: PATH_HINT, picker: "border", previewWith: { scale: "border.photon.scale", below: "borderBelow" },
       player: true, scope: "world", type: String, default: byPack(DEFAULT_BORDERS.photon.full, DEFAULT_BORDERS.photon.free), onChange: refresh,
     },
     "border.photon.scale": {
-      name: "Photon border scale", label: "Scale", hint: SCALE_HINT,
+      name: "Photon border scale", hint: SCALE_HINT,
       player: true, scope: "world", type: Number, default: 2.05,
       range: { min: 0.5, max: 4, step: 0.05 }, onChange: refresh,
     },

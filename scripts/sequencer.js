@@ -1,7 +1,7 @@
 /**
  * Sequencer readiness, shared by every feature that draws or reads Sequencer effects
  * (token borders, attack animations, the reconcile after an encounter ends, the animation
- * picker in the settings menu).
+ * picker in the settings panel).
  *
  * The flag goes up 500 ms after Sequencer's own "sequencerReady" hook, which gives JB2A time
  * to register its database. The borders feature registers that hook, because the same handler
@@ -40,7 +40,7 @@ export const byPack = (full, free) => () => (jb2aFreeOnly() ? free : full);
 
 /**
  * True when both are active, going by the module list alone. This can be asked in `init`,
- * before Sequencer has put its API in place: setting defaults and the settings window use it.
+ * before Sequencer has put its API in place: setting defaults and the settings pages use it.
  */
 export const animationModulesActive = () => sequencerActive() && jb2aActive();
 

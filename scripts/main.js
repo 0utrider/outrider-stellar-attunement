@@ -8,9 +8,22 @@
 
 import { MODULE_ID } from "./constants.js";
 import { registerSettings } from "./settings.js";
+import { declaration } from "./settings-declaration.js";
+import { connectOutpost } from "./lib/outpost-bridge.js";
 import { activeFeatures } from "./features/index.js";
 
+// At the top level: it adds its own `init` listener. "menu" is the key of the settings window this
+// module had before, so macros that open it by that key open the panel.
+const openSettings = connectOutpost({
+  declaration,
+  packageId: MODULE_ID,
+  name: "Stellar Attunement",
+  icon: "osa-menu-icon", // the module icon, drawn by styles/main.css
+  menuKey: "menu",
+});
+
 Hooks.once("init", () => {
+  game.modules.get(MODULE_ID).api = { openSettings }; // the attunement feature adds the rest on ready
   registerSettings();
   for (const feature of activeFeatures()) {
     try {

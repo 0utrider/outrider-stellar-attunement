@@ -1,5 +1,5 @@
 import { MACRO_FOLDER_ID, MACRO_PACK, MODULE_ID } from "../constants.js";
-import { BRAND_COLOR, getOrCreateSharedRoot, packsNeedPlacement, supported, syncModulePacks } from "../lib/outrider-mods.js";
+import { adoptIntoModuleFolder, getOrCreateModuleFolder, packsNeedPlacement, supported, syncModulePacks } from "../lib/outrider-mods.js";
 
 /** Branding sync (Outrider module convention): pack placement and the world copies of the macros. */
 
@@ -10,27 +10,13 @@ import { BRAND_COLOR, getOrCreateSharedRoot, packsNeedPlacement, supported, sync
 const OWNERSHIP_FLAG = "defaultOwnershipApplied";
 const OBSERVER = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
 
-/** This module's own "Stellar Attunement" Macro folder, nested under the shared root (an
- * intentional exception to the flat Outrider's Mods layout: these macros are meant to be found
- * as a set, not mixed loose into the shared root with every other module's). */
-async function getOrCreateMacroFolder() {
-  if (game.folders.get(MACRO_FOLDER_ID)) return MACRO_FOLDER_ID;
-  const parent = await getOrCreateSharedRoot("Macro");
-  try {
-    await Folder.implementation.create(
-      { _id: MACRO_FOLDER_ID, name: "Stellar Attunement", type: "Macro", color: BRAND_COLOR, folder: parent, sorting: "a" },
-      { keepId: true },
-    );
-  } catch (err) {
-    if (!game.folders.get(MACRO_FOLDER_ID)) throw err; // another client won the race
-  }
-  return MACRO_FOLDER_ID;
-}
+/** This module's Macro folder, "Outrider's Mods > Stellar Attunement". */
+const MACRO_FOLDER = { id: MACRO_FOLDER_ID, name: "Stellar Attunement" };
 
-/** True if the compendium has a macro not yet copied into the world (self-heal trigger). */
+/** True if a macro of the compendium has no world copy, or one in no folder (self-heal trigger). */
 function macrosMissing() {
   const pack = game.packs.get(MACRO_PACK);
-  return !!pack?.index.some((entry) => !game.macros.get(entry._id));
+  return !!pack?.index.some((entry) => !game.macros.get(entry._id)?.folder);
 }
 
 /** Copy the macro compendium into the world, in this module's own folder, Observer by default. */
@@ -38,7 +24,7 @@ async function syncMacros() {
   const pack = game.packs.get(MACRO_PACK);
   if (!pack) return;
   await pack.getIndex();
-  const folder = await getOrCreateMacroFolder();
+  const folder = await getOrCreateModuleFolder("Macro", MACRO_FOLDER);
   const flags = { [MODULE_ID]: { [OWNERSHIP_FLAG]: true } };
   for (const entry of pack.index) {
     const source = await pack.getDocument(entry._id);
@@ -58,6 +44,8 @@ async function syncMacros() {
       await Macro.implementation.create(data, { keepId: true });
     }
   }
+  // Copies left at the top level or loose in "Outrider's Mods" go in too. One the GM moved to another folder stays.
+  await adoptIntoModuleFolder("Macro", MACRO_FOLDER, (macro) => pack.index.has(macro.id));
 }
 
 /**

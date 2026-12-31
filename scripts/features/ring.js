@@ -148,7 +148,7 @@ async function refreshRings() {
   }
 }
 
-// Saving the settings menu can change several ring settings in a row: one pass for all of them.
+// Saving the settings panel can change several ring settings in a row: one pass for all of them.
 let timer = null;
 export function refreshRingsSoon() {
   clearTimeout(timer);
@@ -179,19 +179,19 @@ export const ring = {
       scope: "world", type: Boolean, default: false,
     },
     "ring.graviton.color": {
-      name: "Ring color", hint: COLOR_HINT, color: true,
+      name: "Graviton ring color", hint: COLOR_HINT, color: true,
       player: true, scope: "world", type: String, default: "#8a5cff", onChange: refresh,
     },
     "ring.graviton.background": {
-      name: "Background color", hint: BACKGROUND_HINT, color: true,
+      name: "Graviton background color", hint: BACKGROUND_HINT, color: true,
       player: true, scope: "world", type: String, default: "", onChange: refresh,
     },
     "ring.photon.color": {
-      name: "Ring color", hint: COLOR_HINT, color: true,
+      name: "Photon ring color", hint: COLOR_HINT, color: true,
       player: true, scope: "world", type: String, default: "#ff9d00", onChange: refresh,
     },
     "ring.photon.background": {
-      name: "Background color", hint: BACKGROUND_HINT, color: true,
+      name: "Photon background color", hint: BACKGROUND_HINT, color: true,
       player: true, scope: "world", type: String, default: "", onChange: refresh,
     },
   },

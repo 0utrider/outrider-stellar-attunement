@@ -11,8 +11,8 @@ const { ApplicationV2 } = foundry.applications.api;
  * The window is a row of drop-downs, one per segment of the database path
  * ("jb2a.token_border.circle." then static, purple, 006), over a looping clip of the entry
  * chosen. "Play on token" plays it once on the canvas for this user alone, at the scale and
- * layer the settings form has at that moment. "Use this animation" hands the path back to
- * the form; nothing is stored until the form is saved.
+ * layer the settings panel shows at that moment. "Use this animation" hands the path back to
+ * the field; nothing is stored until the panel is saved.
  *
  * Built on Sequencer.Database alone (publicFlattenedEntries, getEntry, entryExists), so it
  * needs Sequencer and a module that registers entries with it (JB2A), and nothing else.
@@ -278,7 +278,7 @@ export class AnimationPicker extends ApplicationV2 {
     hint.className = "hint";
     hint.textContent = this.kind === "ranged"
       ? "Play on token: from your selected token (else the first Solarian on the scene) to your target, or six squares to the right. Only you see it."
-      : "Play on token: on your selected token, else the first Solarian on the scene, at the scale in the settings form. Only you see it.";
+      : "Play on token: on your selected token, else the first Solarian on the scene, at the scale in the settings panel. Only you see it.";
 
     const footer = document.createElement("footer");
     footer.className = "form-footer";

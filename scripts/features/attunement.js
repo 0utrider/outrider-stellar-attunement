@@ -285,7 +285,8 @@ export async function configure(actorLike) {
 
 /** `game.modules.get(id).api`: the entry points macros and other modules call. */
 function installApi() {
-  game.modules.get(MODULE_ID).api = { cycle, setAttunement, configure, getState: (a) => getState(resolveActor(a)), artFor, portraitFor, reconcileScene, playAttack, syncWorldContent };
+  const module = game.modules.get(MODULE_ID);
+  module.api = { ...module.api, cycle, setAttunement, configure, getState: (a) => getState(resolveActor(a)), artFor, portraitFor, reconcileScene, playAttack, syncWorldContent };
 }
 
 export const attunement = {
