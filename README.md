@@ -10,7 +10,7 @@
 For Solarians in Starfinder 2e on [Foundry VTT](https://foundryvtt.com/). One click moves your character between
 Unattuned, Graviton and Photon, and the token shows which one you are in: its art and an animated aura change with you.
 
-<p align="center"><img src="media/demo-cycle.webp" alt="A Solarian token cycles from Unattuned to Graviton to Photon from the Token HUD, each with its own aura, then hits a target with Solar Weapon and Solar Flare" width="480"></p>
+<p align="center"><img src="media/demo-cycle.webp" alt="Jaxon and Antares change from Photon to Graviton and back, and their tokens, portraits and auras change with them" width="800"></p>
 
 ## Features
 
@@ -31,7 +31,11 @@ Unattuned, Graviton and Photon, and the token shows which one you are in: its ar
 - **Token ring colors:** Foundry's own Dynamic Token Ring can take the color of the attunement.
 - **Player choices:** each player can pick the colors, aura and attack animations for their own character. The GM can turn that off.
 
-<p align="center"><img src="media/three-states.webp" alt="Three tokens side by side: Unattuned, Graviton with the Event Horizon aura, Photon with the Radiance aura" width="640"></p>
+<p align="center"><img src="media/auras-photon.webp" alt="The three Photon auras on tokens: Radiance, Corona and Prominence" width="800"></p>
+
+<p align="center"><img src="media/auras-graviton.webp" alt="The three Graviton auras on tokens: Event Horizon, Gravity Well and Void Rift" width="800"></p>
+
+<p align="center"><img src="media/attacks.webp" alt="Jaxon hits a shadow wolf with Solar Flare, then Antares strikes it with a Solar Weapon and opens a Black Hole" width="800"></p>
 
 <p align="center"><img src="media/presets.webp" alt="The seven color pairs, each on a Photon and a Graviton token: Main Sequence, Dark Star, Doppler, Aurora, Eclipse, Nebula and Pulsar" width="800"></p>
 
@@ -45,7 +49,7 @@ Settings are in [Outrider's Outpost](https://github.com/0utrider/outpost), the f
 modules, which Foundry installs along with this one: open **Configure Settings -> Outrider's Stellar Attunement -> Open Settings
 Panel**.
 
-<p align="center"><img src="media/settings-borders.webp" alt="The effects page in the Outpost Panel, with the live preview open beside it" width="800"></p>
+<p align="center"><img src="media/settings-borders.webp" alt="The Your effects page in the Outpost Panel, with the live preview open beside it, showing Jaxon in Photon" width="800"></p>
 
 The macros are in the Macros sidebar under **Outrider's Mods / Stellar Attunement**. Players can see and run them.
 
