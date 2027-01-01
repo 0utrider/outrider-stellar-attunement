@@ -225,7 +225,7 @@ class EffectPreview extends ApplicationV2 {
       const mesh = this.#ground.addChild(plate(PIXI, style, palette[this.#state], { uCalm: isCalm() ? 1 : 0, uHole: 0 }));
       this.#aura = { key, mesh, state: this.#state, strength: 0 };
     }
-    const still = this.#read("drawn.mode") === "still";
+    const still = this.#read("screen.auras") === "still";
     for (const aura of [this.#aura, ...this.#fading]) {
       if (!aura) continue;
       const out = aura !== this.#aura;

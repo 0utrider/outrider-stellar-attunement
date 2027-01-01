@@ -1,10 +1,11 @@
 import { MODULE_ID } from "../constants.js";
 import { effectValue, playerFor } from "../effect-choices.js";
 import { clipExists, clipsPending } from "../sequencer.js";
+import { auraMode, seesHere } from "../screen.js";
 import { getState } from "../state.js";
 import { AURA_REACH, plate } from "./engine.js";
 import { paletteFor } from "./palette.js";
-import { drawnMode, isCalm, isSeen, playDrawn, spotOf } from "./stage.js";
+import { isCalm, isSeen, playDrawn, spotOf } from "./stage.js";
 import { isDrawn, styleOf } from "./values.js";
 
 /**
@@ -30,9 +31,9 @@ const usable = (value) => isDrawn(value) || clipsPending() || clipExists(value);
 
 /** What this token should show: { state, style, palette, size }, or null. */
 function wanted(token) {
-  if (drawnMode() === "off") return null;
   const preview = previews.get(token.id);
   if (preview) return preview;
+  if (auraMode() === "off") return null;
   const state = getState(token.actor);
   if (!setting("borders") || !state || state === "unattuned") return null;
   const user = playerFor(token.actor);
@@ -103,7 +104,7 @@ function update() {
       aura.mesh.shader.uniforms.uHole = token.document.ring?.enabled ? 0.93 : 0;
       aura.painted = false;
     }
-    if (before && state && before !== state && state !== "unattuned" && isSeen(token) && setting("drawn.change")) {
+    if (before && state && before !== state && state !== "unattuned" && isSeen(token) && setting("drawn.change") && seesHere("abilities")) {
       playDrawn("change", paletteFor(playerFor(token.actor)), state, { from: spotOf(token) });
     }
   }
@@ -162,7 +163,7 @@ function paint(aura, reach) {
 function frame() {
   if (!canvas.ready || (!drawn.size && !leaving.size)) return;
   const ms = canvas.app.ticker.elapsedMS;
-  const animated = drawnMode() === "animated";
+  const animated = auraMode() !== "still"; // hidden: what is left is a preview, or fading out
   const pace = setting("drawn.smooth") ? 0 : FRAME_MS - 2; // a little under, so that 60 a second halves to 30 and not to 20
   for (const aura of [...drawn.values(), ...leaving]) {
     const out = leaving.has(aura);

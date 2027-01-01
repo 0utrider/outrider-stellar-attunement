@@ -2,6 +2,7 @@ import { MODULE_ID } from "../constants.js";
 import { playerFor } from "../effect-choices.js";
 import { featureHooks } from "../feature-hooks.js";
 import { animationModulesActive } from "../sequencer.js";
+import { seesHere } from "../screen.js";
 import { getState } from "../state.js";
 import { systemFlags } from "../system.js";
 import { refreshAuras, watchAuras } from "../drawn/auras.js";
@@ -14,7 +15,7 @@ import { afterDice, sourceTokenFor } from "./attacks.js";
 import { refreshRingsSoon } from "./ring.js";
 
 /**
- * The effects this module draws itself: their colors, what each player's own screen shows, and the
+ * The effects this module draws itself: their colors, and the
  * two that have no other setting (the attunement change, and Supernova and Black Hole).
  *
  * The auras are chosen on the Token borders page and the attacks on the Attack animations page, each
@@ -35,7 +36,7 @@ const recolor = () => {
 /** The card of Supernova or Black Hole. Every client that can see the card draws it. */
 async function onCard(message) {
   const flags = systemFlags(message);
-  if (!flags?.origin || flags.context || !message.isContentVisible || !game.settings.get(MODULE_ID, "drawn.feats")) return;
+  if (!flags?.origin || flags.context || !message.isContentVisible || !game.settings.get(MODULE_ID, "drawn.feats") || !seesHere("abilities")) return;
   const { slug } = cardFacts(flags.origin);
   const feat = Object.hasOwn(FEATS, slug ?? "") ? FEATS[slug] : null;
   const source = feat && canvas.ready ? sourceTokenFor(message) : null;
@@ -73,8 +74,7 @@ for (const [state, label] of [["photon", "Photon"], ["graviton", "Graviton"]]) {
 export const drawnEffects = {
   id: "drawn",
   label: "Drawn effects",
-  hint: "Effects the module draws itself, with no other module. The colors here are for the auras, attacks and abilities, and for the token ring while its own colors are at their defaults. JB2A clips keep their own colors. Pick auras under Token borders and attacks under Attack animations.",
-  playerHint: "What you see on your own screen of the effects the module draws. Nobody else is affected.",
+  hint: "Effects the module draws itself, with no other module. The colors here are for the auras, attacks and abilities, and for the token ring while its own colors are at their defaults. JB2A clips keep their own colors. Pick auras under Token borders and attacks under Attack animations. These settings are for the whole table. To hide effects only for yourself, use the page Your screen.",
   groups,
   settings: {
     palette: {
@@ -90,16 +90,6 @@ export const drawnEffects = {
       name: "Supernova and Black Hole",
       hint: "Posting the feat's card in the attunement it needs plays its effect. Black Hole pulls at the player's targets. Supernova is drawn at 30 feet. On by default unless Sequencer and JB2A are active.",
       scope: "world", type: Boolean, default: () => !animationModulesActive(),
-    },
-    "drawn.mode": {
-      name: "Drawn effects on my screen",
-      hint: "Changes only what you see. Still: auras do not move. Off: no drawn effects at all. Foundry's photosensitive mode also calms them.",
-      scope: "client", type: String, default: "animated", choices: { animated: "Animated", still: "Still auras", off: "Off" }, onChange: refreshAuras,
-    },
-    "drawn.smooth": {
-      name: "Smooth auras",
-      hint: "Off: auras move at 30 frames a second, which is easier on the graphics card. On: as fast as Foundry's Maximum Framerate allows. Attacks and abilities always do.",
-      scope: "client", type: Boolean, default: false,
     },
     ...colors,
   },

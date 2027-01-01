@@ -5,6 +5,7 @@ import { borders } from "./borders.js";
 import { ring } from "./ring.js";
 import { attacks } from "./attacks.js";
 import { light } from "./light.js";
+import { screen } from "./screen.js";
 import { playerEffects } from "./player-effects.js";
 import { combatEnd } from "./combat-end.js";
 import { whatsNew } from "./whats-new.js";
@@ -13,7 +14,8 @@ import { worldContent } from "./world-content.js";
 /**
  * Feature registry. Order here is hook order, `ready` order and the order of the settings pages.
  *
- * A feature is { id, label?, hint?, groups?, settings?, init, ready? }.
+ * A feature is { id, label?, hint?, groups?, settings?, init, ready? }. The page of `screen` is put first
+ * (scripts/settings-declaration.js).
  *
  * - `settings` maps a setting key to its game.settings.register data. scripts/settings.js
  *   registers them, and scripts/settings-declaration.js makes one page per feature of them,
@@ -26,7 +28,7 @@ import { worldContent } from "./world-content.js";
  * - `ready` runs in the ready hook, in this order, each awaited before the next.
  *   `attunement` is first because its `ready` puts the public API in place.
  */
-export const FEATURES = [attunement, actionWatcher, drawnEffects, borders, light, ring, attacks, playerEffects, combatEnd, whatsNew, worldContent];
+export const FEATURES = [attunement, actionWatcher, drawnEffects, borders, light, ring, attacks, screen, playerEffects, combatEnd, whatsNew, worldContent];
 
 /** The features that run in this world, in registry order. Read at init or later, not at import. */
 export const activeFeatures = () => FEATURES;

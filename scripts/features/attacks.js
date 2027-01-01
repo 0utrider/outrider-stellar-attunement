@@ -6,6 +6,7 @@ import { isSeen, playDrawn, spotOf } from "../drawn/stage.js";
 import { VARIANTS } from "../drawn/engine.js";
 import { STRIKE, isDrawn, weaponOptions, weaponStyle } from "../drawn/values.js";
 import { animationModulesActive, byPack, clipExists, clipsPending } from "../sequencer.js";
+import { seesHere } from "../screen.js";
 import { getState } from "../state.js";
 import { systemFlags } from "../system.js";
 
@@ -86,7 +87,7 @@ export function afterDice(message) {
 
 /** Plays the animation of an attack card, on this client only. */
 export async function playAttack(message) {
-  if (!game.settings.get(MODULE_ID, "attacks")) return;
+  if (!game.settings.get(MODULE_ID, "attacks") || !seesHere("attacks")) return;
   const hit = attackFromMessage(message);
   if (!hit?.state || hit.state === "unattuned") return;
   const user = playerFor(message.actor) ?? message.author;
@@ -143,7 +144,7 @@ for (const [slug, cfg] of Object.entries(ATTACKS)) {
 export const attacks = {
   id: "attacks",
   label: "Attack animations",
-  hint: "Solar Weapon and Solar Flare attack rolls play an effect. The module draws its own. With Sequencer and JB2A you can pick a clip instead.",
+  hint: "Solar Weapon and Solar Flare attack rolls play an effect. The module draws its own. With Sequencer and JB2A you can pick a clip instead. These settings are for the whole table. To hide effects only for yourself, use the page Your screen.",
   groups,
   settings,
   init() {

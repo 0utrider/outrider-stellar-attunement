@@ -324,7 +324,7 @@ function installApi() {
 export const attunement = {
   id: "attunement",
   label: "Attunement",
-  hint: "Cycling the attunement, the token art and portrait that follow it, and the Token HUD button.",
+  hint: "Cycling the attunement, and the token art and portrait that follow it.",
   settings: {
     tokenArt: {
       name: "Swap token art",
@@ -340,16 +340,6 @@ export const attunement = {
       name: "Update tokens in all scenes",
       hint: "Swap art (and ring colors, when that option is on) on linked tokens in every scene, not just the one in view.",
       scope: "world", type: Boolean, default: true,
-    },
-    tokenHud: {
-      name: "Token HUD button",
-      hint: "Show a Stellar Attunement cycle button on the Token HUD for Solarians.",
-      scope: "client", type: Boolean, default: true,
-    },
-    notify: {
-      name: "Show notification",
-      hint: "Pop a notification when attunement changes via the macro or HUD.",
-      scope: "client", type: Boolean, default: false,
     },
   },
   init() {

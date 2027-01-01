@@ -17,7 +17,8 @@ import { MODULE_ID } from "./constants.js";
  * path field opens), `drawn` (what the module can draw there itself), `previewWith` (the fields a preview
  * reads its scale and layer from), `color` (a color field), `blank` (what a blank color means), `palette`
  * (the color presets) and `player` (a player may make their own choice for it, see
- * scripts/effect-choices.js), with `playerHint` and `playerNeeds` (when that choice has an effect).
+ * scripts/effect-choices.js), with `playerHint` and `playerNeeds` (when that choice has an effect),
+ * and `showIf` (a function: whether the page has the field at all).
  *
  * `default` may be a function. It is called once, at registration, for a default that depends
  * on the world (which modules are active), and what it returns is registered.
@@ -27,7 +28,7 @@ export function featureSettings(featureId) {
   return {
     featureId,
     fullKey,
-    register(key, { picker, drawn, previewWith, color, blank, palette, player, playerHint, playerNeeds, ...data }) {
+    register(key, { picker, drawn, previewWith, color, blank, palette, player, playerHint, playerNeeds, showIf, ...data }) {
       game.settings.register(MODULE_ID, fullKey(key), {
         scope: "world",
         config: false,

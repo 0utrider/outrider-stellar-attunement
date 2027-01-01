@@ -4,6 +4,7 @@ import { PALETTES } from "../drawn/engine.js";
 import { DEFAULT_PALETTE, css, ownPalette, paletteFor } from "../drawn/palette.js";
 import { featureHooks } from "../feature-hooks.js";
 import { animationModulesActive } from "../sequencer.js";
+import { seesHere } from "../screen.js";
 import { getState } from "../state.js";
 
 /**
@@ -223,7 +224,7 @@ export const ring = {
     // The flash is drawn by each client for itself, so every client watches for the change.
     hooks.on("updateToken", (doc, changes) => {
       const color = changes.ring?.colors?.ring;
-      if (color === undefined || !enabled() || !game.settings.get(MODULE_ID, "ring.flash")) return;
+      if (color === undefined || !enabled() || !game.settings.get(MODULE_ID, "ring.flash") || !seesHere("abilities")) return;
       const token = doc.object;
       if (!token?.ring || !doc.ring?.enabled || !getState(doc.actor)) return;
       // Back to a ring with no color of its own: flash white.

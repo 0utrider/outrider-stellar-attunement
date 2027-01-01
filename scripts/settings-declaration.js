@@ -4,8 +4,8 @@
  * (scripts/features/index.js): one page per feature that has settings, in registry order, with
  * the feature's `groups` as headings on it.
  *
- * The panel leaves world settings out for players, so a player sees the settings kept in their
- * own browser and, when the GM allows it ("playerEffects"), the page "Your effects". That page
+ * The panel leaves world settings out for players, so a player sees "Your screen" (what they see
+ * themselves) and, when the GM allows it ("playerEffects"), the page "Your effects". That page
  * holds the player's own choice for every setting declared with `player: true`. Those are flags
  * on their User document, not settings (scripts/effect-choices.js), so they have field keys of
  * their own ("player:border.graviton") and `io` below reads and writes them.
@@ -27,6 +27,7 @@ const ART = "art";
 
 /** Page icons by feature id. */
 const ICONS = {
+  screen: "fa-solid fa-eye",
   attunement: "fa-solid fa-sun",
   actionWatcher: "fa-solid fa-comments",
   drawn: "fa-solid fa-wand-sparkles",
@@ -39,11 +40,11 @@ const ICONS = {
 };
 
 /** The switch that turns a whole feature on: the feature's other fields are greyed while it is off. */
-const SWITCHES = { actionWatcher: "actionWatcher", borders: "borders", ring: "ring", attacks: "attacks" };
+const SWITCHES = { actionWatcher: "actionWatcher", borders: "borders", ring: "ring", attacks: "attacks", screen: "screen.effects" };
 /** Works with its feature's switch off too. */
-const STANDALONE = new Set(["actionWatcher.initiative"]);
+const STANDALONE = new Set(["actionWatcher.initiative", "tokenHud", "notify"]);
 /** Fields that depend on another one than their feature's switch. */
-const NEEDS = { "drawn.smooth": ["drawn.mode", "animated"] };
+const NEEDS = { "drawn.smooth": (form) => form.value("screen.effects") && form.value("screen.auras") === "animated" };
 const needs = (feature, key) => {
   if (NEEDS[key]) return { needs: NEEDS[key] };
   const main = SWITCHES[feature.id];
@@ -174,15 +175,18 @@ function grouped(feature, keys) {
   ].filter((group) => group.keys.length);
 }
 
+/** The settings a page shows: not those that can do nothing in this world. */
+const keysOn = ({ settings }) => Object.keys(settings).filter((key) => settings[key].showIf?.() ?? true);
+
 function page(feature) {
-  const groups = grouped(feature, Object.keys(feature.settings)).map(({ title, keys }) => ({ title, fields: keys.map((key) => field(feature, key)) }));
+  const groups = grouped(feature, keysOn(feature)).map(({ title, keys }) => ({ title, fields: keys.map((key) => field(feature, key)) }));
   if (feature.id === "playerEffects") groups.push(playersGroup());
   if (PREVIEWED.has(feature.id) && game.user.isGM) groups.unshift(previewButton(feature.id));
   return {
     id: feature.id,
     label: feature.label,
     icon: ICONS[feature.id] ?? "fa-solid fa-sliders",
-    status: () => ({ usable: true, note: (!game.user.isGM && feature.playerHint) || feature.hint }),
+    status: () => ({ usable: true, note: feature.hint }),
     groups,
   };
 }
@@ -257,7 +261,7 @@ function playerPage() {
     icon: "fa-solid fa-wand-magic-sparkles",
     status: () => ({
       usable: true,
-      note: "Your own choices, and everyone sees them. They follow your assigned character, or a character only you own, whoever rolls for it. A blank field uses the GM's setting, shown in the field. To have nothing where the GM set something, pick No border or No animation, or the crossed circle beside a ring color.",
+      note: "How your character's effects look, for everyone at the table. To hide effects only for yourself, use the page Your screen. Your choices follow your assigned character, or a character only you own, whoever rolls for it. A blank field uses the GM's setting, shown in the field. To have nothing where the GM set something, pick No border or No animation, or the crossed circle beside a ring color.",
     }),
     groups: [previewButton("yourEffects", PLAYER), ...groups],
   };
@@ -266,8 +270,11 @@ function playerPage() {
 /** Read once the settings are registered, and again when the page for players comes or goes. */
 export function declaration() {
   const pages = activeFeatures().filter((feature) => Object.keys(feature.settings ?? {}).length).map(page);
-  pages.splice(1, 0, artPage()); // right after "Attunement"
-  if (!game.user.isGM && playerEffectsOn()) pages.push(playerPage());
+  const take = (id) => pages.splice(pages.findIndex((each) => each.id === id), 1);
+  const first = take("screen");
+  if (game.user.isGM) first.push(...take("attunement"));
+  else if (playerEffectsOn()) first.push(playerPage());
+  pages.unshift(...first, artPage());
   return {
     schema: 1,
     id: MODULE_ID,

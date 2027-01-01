@@ -30,6 +30,8 @@ Unattuned, Graviton and Photon, and the token shows which one you are in: its ar
 - **JB2A if you like it:** with Sequencer and JB2A, use their clips for borders and attacks. A picker lets you browse and preview.
 - **Token ring colors:** Foundry's own Dynamic Token Ring can take the color of the attunement.
 - **Player choices:** each player can pick the colors, aura and attack animations for their own character. The GM can turn that off.
+- **Your screen, your call:** anyone, GM or player, can hide the effects for themselves, all of them or only the auras, borders,
+  attacks or abilities. Everyone else still sees them.
 
 <p>In play, the auras move continuously and at random, with no loop and no cut. The clips here are short samples, so they repeat.</p>
 

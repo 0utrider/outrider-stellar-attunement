@@ -4,6 +4,7 @@ import { featureHooks } from "../feature-hooks.js";
 import { refreshAuras } from "../drawn/auras.js";
 import { auraOptions, defaultAura, isDrawn } from "../drawn/values.js";
 import { animationsInstalled, byPack, markSequencerReady, sequencerReady } from "../sequencer.js";
+import { seesHere } from "../screen.js";
 import { getState } from "../state.js";
 
 /**
@@ -169,6 +170,18 @@ export async function reconcileScene() {
   }
 }
 
+/**
+ * A clip is one Sequencer effect that every client shows. A user who does not want to see it hides it on
+ * their own canvas: ending it would take it from everyone. Sequencer hides with `renderable` and leaves
+ * `visible` alone.
+ */
+const showHere = (effect) => {
+  if (effect.data?.name === BORDER_NAME) effect.visible = seesHere("borders");
+};
+export function showBordersHere() {
+  if (sequencerReady()) Sequencer.EffectManager.effects.forEach(showHere);
+}
+
 /** Borders on the viewed scene as the settings say they should be: redrawn, or all cleared. */
 const refreshScene = () => (game.settings.get(MODULE_ID, "borders") ? reconcileScene() : clearSceneBorders());
 
@@ -197,7 +210,7 @@ const SCALE_HINT = "Size relative to the token. At the default a drawn aura has 
 export const borders = {
   id: "borders",
   label: "Token borders",
-  hint: "An aura around the token marks its attunement. The module draws its own. With Sequencer and JB2A you can pick a clip instead.",
+  hint: "An aura around the token marks its attunement. The module draws its own. With Sequencer and JB2A you can pick a clip instead. These settings are for the whole table. To hide effects only for yourself, use the page Your screen.",
   groups: {
     graviton: { label: "Graviton", keys: ["border.graviton", "border.graviton.scale"] },
     photon: { label: "Photon", keys: ["border.photon", "border.photon.scale"] },
@@ -259,6 +272,8 @@ export const borders = {
     // without that hook.
     hooks.on("canvasReady", () => reconcileSoon(1000));
     hooks.on("sequencerEffectManagerReady", () => reconcileSoon());
+
+    hooks.on("createSequencerEffect", showHere);
 
     hooks.on("combatStart", () => reconcileSoon());
     hooks.on("combatTurnChange", () => reconcileSoon());

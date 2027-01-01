@@ -94,11 +94,6 @@ Some of the light effects are the module's own: **Solar Wind** and **Starfire** 
 
 **Who sees what.** Every client draws the effects for itself from the chat card and the actor, so nothing is stored on the scene and no GM has to be online. A client draws an attack only when its user can read the roll and see both tokens, so a private roll gives nothing away. A token that is only heard or felt, which Foundry shows as an outline, has no aura and no effects.
 
-**On your own screen.** Two settings are per browser, for players too:
-
-- **Drawn effects on my screen**: animated, still auras, or off.
-- **Smooth auras** (off by default): auras are painted 30 times a second, and with this on as often as Foundry draws, up to its **Maximum Framerate**. Attacks and abilities always run at Foundry's rate. An aura that is off screen is not painted.
-
 Foundry's **photosensitive mode** slows and softens the effects, and a hit does not shake the token. The sound-reactive lights swell slowly and half as strong, and Foundry's own one stays steady.
 
 **Updating from before 1.2.** The first time a GM loads the world, a border that was at its JB2A default becomes the drawn aura. If the GM had picked any JB2A clip other than a default one, for a border or an attack, the borders stay as they were. A popup tells the GM about the new effects, with a button to the **Drawn effects** page. It comes back until it is closed, then not again. A new world does not get it.
@@ -167,6 +162,24 @@ With the free JB2A pack alone, three of these are not in its database and the de
 
 The Patreon defaults match the Automated Animations menu picks (AA "Energy Strand 02" is JB2A's `multiple` strand). The target is the one recorded on the roll, falling back to the roller's current target.
 
+## Your screen
+
+The page **Your screen** is for what one person sees. Every user has it, GM and player. Nothing on it changes what others see: a GM can hide everything and the players keep their effects, or a player can do without them while the table has them.
+
+- **Show effects on your screen**: the main switch. Off hides all of the effects below and keeps the choices.
+- **Auras**: animated, still, or hidden.
+- **Smooth auras** (off by default): auras are painted 30 times a second, and with this on as often as Foundry draws, up to its **Maximum Framerate**. Attacks and abilities always run at Foundry's rate. An aura that is off screen is not painted.
+- **JB2A token borders**: the clips that take the place of an aura. Only listed with Sequencer and JB2A active.
+- **Attacks**: Solar Weapon and Solar Flare, drawn or JB2A.
+- **Abilities and attunement changes**: Supernova, Black Hole, the burst when an attunement changes, and the flash of the token ring.
+- **Token HUD button** and **Show notification**.
+
+Token art, ring colors and light stay, because they are part of the scene. The effect switches are saved for the user, on any computer. Smooth auras, the HUD button and the notification are saved per browser. **Play** and the preview panel show an effect even while it is hidden.
+
+To turn an effect off for the whole table, the GM uses the switch on its own page (**Token borders**, **Attack animations**, **Drawn effects**). To change how your own character's effects look to everyone, use **Your effects**.
+
+Up to 1.2.0 there was one setting for this, **Drawn effects on my screen**, which did not cover JB2A clips. A value set there is carried over. Off becomes: auras, attacks and abilities hidden, JB2A attacks included.
+
 ## Player choices
 
 On by default. With **Allow Players to Customize Effects** on, each player can pick their own effects on a page of their own in the settings panel, **Your effects**, and everyone sees them:
@@ -189,7 +202,7 @@ The GM's **Player choices** page names the players who have choices saved. **Cle
 
 ## Settings
 
-The settings are drawn by [Outrider's Outpost](https://github.com/0utrider/outpost) from `scripts/settings-declaration.js`, one page per feature. World settings are for the GM. A player sees the ones that are saved per browser (**Token HUD button**, **Show notification**, **Drawn effects on my screen** and **Smooth auras**), and **Your effects** when the GM allows player choices.
+The settings are drawn by [Outrider's Outpost](https://github.com/0utrider/outpost) from `scripts/settings-declaration.js`, one page per feature. World settings are for the GM. A player sees **Your screen**, and **Your effects** when the GM allows player choices.
 
 The default attack animations depend on what is active: the drawn ones without Sequencer and JB2A, the Patreon pack's entries when that pack is active, the free pack's when only the free pack is. A default is not a stored value, so a world that moves from one pack to the other gets the other defaults on its next load, and a path you saved yourself stays as you saved it.
 

@@ -1,7 +1,7 @@
 import { NONE } from "../effect-choices.js";
 import { previewAura } from "../drawn/auras.js";
 import { PALETTES } from "../drawn/engine.js";
-import { drawnMode, playDrawn, spotOf } from "../drawn/stage.js";
+import { playDrawn, spotOf } from "../drawn/stage.js";
 import { isDrawn, weaponStyle } from "../drawn/values.js";
 import { animationModulesActive } from "../sequencer.js";
 import { AnimationPicker, pickerAvailable, playPreview, previewToken } from "./animation-picker.js";
@@ -62,7 +62,6 @@ const noneButton = (what, disabled, fill) => button("fa-solid fa-ban", `None: ${
 /** Plays a drawn effect for this user only, from the same token as a clip's preview. */
 function playDrawnPreview({ state, effect }, value, { scale, palette }) {
   if (!canvas.ready) return;
-  if (drawnMode() === "off") return void ui.notifications.info("Drawn effects are turned off on your screen.");
   const token = previewToken();
   if (!token) return void ui.notifications.info("Select a token to play it on.");
   if (!effect) return previewAura(token, { state, value, palette, scale });

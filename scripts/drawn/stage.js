@@ -3,11 +3,10 @@ import { EFFECTS } from "./engine.js";
 
 /**
  * Plays the short effects (attacks, abilities, an attunement change) on the viewed scene. Every client
- * draws for itself, so there is nothing to send and nothing to store.
+ * draws for itself, so there is nothing to send and nothing to store. Whether this user wants to see the
+ * effect is for the caller to ask (scripts/screen.js): a preview plays in any case.
  */
 
-/** "animated" | "still" | "off": this browser's own setting. */
-export const drawnMode = () => game.settings.get(MODULE_ID, "drawn.mode");
 export const isCalm = () => game.settings.get("core", "photosensitiveMode") === true;
 
 /**
@@ -70,7 +69,7 @@ function shake({ token }, ms) {
  * @param {object} what      from, to, targets: spotOf(token) or a point { x, y, r }. miss, crit, reach.
  */
 export async function playDrawn(name, palette, state, what) {
-  if (!canvas.ready || drawnMode() === "off") return;
+  if (!canvas.ready) return;
   const { scene } = canvas;
   const calm = isCalm();
   const ctx = { PIXI, layer: layerOf(), g: canvas.dimensions.size, run, calm, shake: calm ? undefined : shake };
