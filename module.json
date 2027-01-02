@@ -2,7 +2,7 @@
   "id": "outrider-stellar-attunement",
   "title": "Outrider's Stellar Attunement",
   "description": "Solarian Stellar Attunement helper for Starfinder 2e: cycles Unattuned → Graviton ⇄ Photon → Unattuned, and swaps token art to match whenever attunement changes (macro, Token HUD, or character sheet). Draws its own auras, Solar Weapon and Solar Flare attacks, Supernova and Black Hole, in color presets or your own colors. Optional JB2A clips via Sequencer with an animation picker, Dynamic Token Ring colors, and per-player effect choices.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "authors": [
     {
       "name": "David Outrider"
@@ -38,11 +38,6 @@
         "id": "sequencer",
         "type": "module",
         "reason": "Plays JB2A clips as token borders and attack animations, in place of the drawn ones"
-      },
-      {
-        "id": "jb2a_patreon",
-        "type": "module",
-        "reason": "Token border and attack clips (the free JB2A_DnD5e also works, with fewer variants)"
       }
     ]
   },

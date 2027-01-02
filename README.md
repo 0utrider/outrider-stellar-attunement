@@ -27,7 +27,8 @@ Unattuned, Graviton and Photon, and the token shows which one you are in: its ar
 - **Light:** the light of your Solar Weapon can take your Photon color and another light effect, and Graviton can shed light too.
 - **Your colors:** seven pairs for Photon and Graviton, or your own. One choice colors the aura, the attacks, the abilities and
   the token ring.
-- **JB2A if you like it:** with Sequencer and JB2A, use their clips for borders and attacks. A picker lets you browse and preview.
+- **Works with JB2A:** with Sequencer and either JB2A pack, free or Patreon, you can use their clips for borders and attacks. A
+  picker lets you browse and preview.
 - **Token ring colors:** Foundry's own Dynamic Token Ring can take the color of the attunement.
 - **Player choices:** each player can pick the colors, aura and attack animations for their own character. The GM can turn that off.
 - **Your screen, your call:** anyone, GM or player, can hide the effects for themselves, all of them or only the auras, borders,
@@ -59,8 +60,10 @@ The macros are in the Macros sidebar under **Outrider's Mods / Stellar Attunemen
 
 ## Install
 
-You need Foundry VTT v14, the Starfinder 2e system and [Outrider's Outpost](https://github.com/0utrider/outpost). [Sequencer](https://foundryvtt.com/packages/sequencer) and JB2A
-([free](https://foundryvtt.com/packages/JB2A_DnD5e) or Patreon) are optional, for their clips in place of the drawn effects.
+You need Foundry VTT v14, the Starfinder 2e system and [Outrider's Outpost](https://github.com/0utrider/outpost).
+
+Works with, but does not need: [Sequencer](https://foundryvtt.com/packages/sequencer) and JB2A
+([free](https://foundryvtt.com/packages/JB2A_DnD5e) or Patreon), for their clips in place of the drawn effects.
 
 Paste this manifest URL into **Add-on Modules > Install Module**:
 
